@@ -1,0 +1,9 @@
+# For more info on HTTP files go to https://aka.ms/vs/httpfile
+POST http://localhost:5151/transactions
+Content-Type: application/json
+
+{
+    "type": 0,
+    "amount": 12.34,
+    "description": "some description"
+}
