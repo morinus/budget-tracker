@@ -1,3 +1,4 @@
+using BudgetTracker.Contracts;
 using BudgetTracker.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,6 +19,11 @@ public partial class Program
         app.MapGet("/status", () => "Budget status");
 
         app.MapGet("/transactions", () => "Transactions history");
+
+        app.MapPost("/transactions", (CreateTransactionRequest transactionRequest) =>
+        {
+            return transactionRequest;
+        });
 
         app.Run();
     }
