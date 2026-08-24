@@ -7,3 +7,11 @@ Content-Type: application/json
     "amount": 12.34,
     "description": "some description"
 }
+
+###
+
+POST http://localhost:5151/monthly-budget
+
+###
+
+GET http://localhost:5151/transactions

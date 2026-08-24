@@ -3,7 +3,7 @@ namespace BudgetTracker.Model;
 public class MonthlyBudget
 {
     public int Id { get; set; }
-    public ICollection<Transaction> Transactions { get; set; } = [];
+    public ICollection<Model.Transaction> Transactions { get; set; } = [];
     public int Year { get; set; }
     public int Month { get; set; }
     public decimal NecessitiesAllowance { get; set; }

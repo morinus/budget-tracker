@@ -14,11 +14,7 @@ var app = builder.Build();
 
 app.MapGet("/status", async (AppDbContext db) =>
 {
-    var monthlyBudget = await db.MonthlyBudgets.SingleOrDefaultAsync(
-        b => b.Year == DateTime.Today.Year &&
-        b.Month == DateTime.Today.Month
-    );
-
+    var monthlyBudget = await GetCurrentMonthlyBudgetAsync(db);
     if (monthlyBudget == null)
         return Results.NotFound(new
         {
@@ -35,18 +31,37 @@ app.MapGet("/status", async (AppDbContext db) =>
     });
 });
 
-app.MapGet("/transactions", () =>
+app.MapGet("/transactions", async (AppDbContext db) =>
 {
-    return "Transactions history";
+    var monthlyBudget = await GetCurrentMonthlyBudgetAsync(db);
+    if (monthlyBudget == null) return Results.NotFound(new
+    {
+        error = "Monthly budget has not been initialized."
+    });
+
+    var monthlyTransactions = await db.Transactions
+    .Where(t => t.MonthlyBudgetId == monthlyBudget.Id)
+    .Select(t => new TransactionResponse()
+    {
+        Id = t.Id,
+        CreatedAt = t.CreatedAt,
+        Type = t.Type,
+        Amount = t.Amount,
+        Description = t.Description
+    })
+    .ToListAsync();
+
+    var sortedMonthlyTransactions = monthlyTransactions.OrderByDescending(t => t.CreatedAt).ToList();
+
+    return Results.Ok(new MonthlyTransactionsResponse()
+    {
+        Transactions = sortedMonthlyTransactions
+    });
 });
 
 app.MapPost("/transactions", async (CreateTransactionRequest transactionRequest, AppDbContext db) =>
 {
-    var monthlyBudget = await db.MonthlyBudgets.SingleOrDefaultAsync(
-        b => b.Year == DateTime.Today.Year &&
-        b.Month == DateTime.Today.Month
-    );
-
+    var monthlyBudget = await GetCurrentMonthlyBudgetAsync(db);
     if (monthlyBudget == null) return Results.Conflict(new
     {
         error = "Current monthly budget has not been initialized."
@@ -79,23 +94,29 @@ app.MapPost("/transactions", async (CreateTransactionRequest transactionRequest,
 
 app.MapPost("/monthly-budget", async (AppDbContext db) =>
 {
-    // TODO:
+    var monthlyBudget = await GetCurrentMonthlyBudgetAsync(db);
+    if (monthlyBudget != null)
+    {
+        return Results.Conflict(new
+        {
+            error = "Monthly budget already exists for the current month."
+        });
+    }
+
+    await CreateCurrentMonthlyBudgetAsync(db);
+
+    return Results.Created();
 });
 
 app.Run();
 
 async Task<MonthlyBudget> CreateCurrentMonthlyBudgetAsync(AppDbContext db)
 {
-    var monthlyBudget = await db.MonthlyBudgets.SingleOrDefaultAsync(
-        b => b.Year == DateTime.Today.Year &&
-        b.Month == DateTime.Today.Month
-    );
-
     decimal netSalary = builder.Configuration.GetValue<decimal>("Budget:NetSalary");
     decimal luxuriesPercentage = builder.Configuration.GetValue<decimal>("Budget:LuxuriesPercentage");
     decimal necessitiesPercentage = builder.Configuration.GetValue<decimal>("Budget:NecessitiesPercentage");
 
-    monthlyBudget = new()
+    MonthlyBudget monthlyBudget = new()
     {
         Year = DateTime.Today.Year,
         Month = DateTime.Today.Month,
@@ -109,6 +130,16 @@ async Task<MonthlyBudget> CreateCurrentMonthlyBudgetAsync(AppDbContext db)
     db.MonthlyBudgets.Add(monthlyBudget);
 
     await db.SaveChangesAsync();
+
+    return monthlyBudget;
+}
+
+async Task<MonthlyBudget?> GetCurrentMonthlyBudgetAsync(AppDbContext db)
+{
+    var monthlyBudget = await db.MonthlyBudgets.SingleOrDefaultAsync(
+        b => b.Year == DateTime.Today.Year &&
+        b.Month == DateTime.Today.Month
+    );
 
     return monthlyBudget;
 }

@@ -46,6 +46,9 @@ namespace BudgetTracker.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Year", "Month")
+                        .IsUnique();
+
                     b.ToTable("MonthlyBudgets");
                 });
 
