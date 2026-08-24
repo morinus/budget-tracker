@@ -18,5 +18,15 @@ public class AppDbContext : DbContext
         builder.Entity<MonthlyBudget>()
             .HasIndex(m => new { m.Year, m.Month })
             .IsUnique();
+
+        builder.Entity<Transaction>()
+            .Property(t => t.Description)
+            .HasMaxLength(Transaction.MaxDescriptionLength);
+
+        builder.Entity<Transaction>()
+            .ToTable(t => t.HasCheckConstraint(
+                "CK_Transactions_Description_Length",
+                $"Description IS NULL OR length(Description) <= {Transaction.MaxDescriptionLength}"
+                ));
     }
 }

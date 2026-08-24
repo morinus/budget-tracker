@@ -8,6 +8,8 @@ public enum TransactionType
 
 public class Transaction
 {
+    public static readonly int MaxDescriptionLength = 100;
+
     public int Id { get; set; }
     public int MonthlyBudgetId { get; set; }
     public MonthlyBudget MonthlyBudget { get; set; } = null!;

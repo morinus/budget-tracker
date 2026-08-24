@@ -1,17 +1,49 @@
 # For more info on HTTP files go to https://aka.ms/vs/httpfile
+
+### Create monthly budget - success
+POST http://localhost:5151/monthly-budget
+
+
+### Create monthly budget - duplicate should return 409
+POST http://localhost:5151/monthly-budget
+
+
+### Create transaction - success
 POST http://localhost:5151/transactions
 Content-Type: application/json
 
 {
     "type": 0,
     "amount": 12.34,
-    "description": "some description"
+    "description": "McDonalds"
 }
 
-###
 
-POST http://localhost:5151/monthly-budget
+### Create transaction - invalid amount should return 400
+POST http://localhost:5151/transactions
+Content-Type: application/json
 
-###
+{
+    "type": 0,
+    "amount": -10,
+    "description": "Invalid transaction"
+}
 
+
+### Create transaction - invalid type should return 400
+POST http://localhost:5151/transactions
+Content-Type: application/json
+
+{
+    "type": 42,
+    "amount": 10,
+    "description": "Invalid transaction"
+}
+
+
+### Get current transactions
 GET http://localhost:5151/transactions
+
+
+### Get current budget status
+GET http://localhost:5151/status

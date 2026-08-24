@@ -65,6 +65,7 @@ namespace BudgetTracker.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Description")
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("MonthlyBudgetId")
@@ -77,7 +78,10 @@ namespace BudgetTracker.Migrations
 
                     b.HasIndex("MonthlyBudgetId");
 
-                    b.ToTable("Transactions");
+                    b.ToTable("Transactions", t =>
+                        {
+                            t.HasCheckConstraint("CK_Transactions_Description_Length", "Description IS NULL OR length(Description) <= 100");
+                        });
                 });
 
             modelBuilder.Entity("BudgetTracker.Model.Transaction", b =>

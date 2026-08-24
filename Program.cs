@@ -61,6 +61,23 @@ app.MapGet("/transactions", async (AppDbContext db) =>
 
 app.MapPost("/transactions", async (CreateTransactionRequest transactionRequest, AppDbContext db) =>
 {
+    if (transactionRequest.Amount <= 0) return Results.BadRequest(new
+    {
+        error = "Amount must be greater than zero."
+    });
+
+    if (!Enum.IsDefined(transactionRequest.Type)) return Results.BadRequest(new
+    {
+        error = "Invalid Transaction Type provided."
+    });
+
+    var description = string.IsNullOrWhiteSpace(transactionRequest.Description) ? null : transactionRequest.Description.Trim();
+
+    if (description != null && description.Length > Transaction.MaxDescriptionLength) return Results.BadRequest(new
+    {
+        error = "Description too long."
+    });
+
     var monthlyBudget = await GetCurrentMonthlyBudgetAsync(db);
     if (monthlyBudget == null) return Results.Conflict(new
     {
@@ -70,7 +87,7 @@ app.MapPost("/transactions", async (CreateTransactionRequest transactionRequest,
     Transaction transaction = new()
     {
         Amount = transactionRequest.Amount,
-        Description = transactionRequest.Description,
+        Description = description,
         Type = transactionRequest.Type,
         MonthlyBudget = monthlyBudget,
         CreatedAt = DateTimeOffset.UtcNow
