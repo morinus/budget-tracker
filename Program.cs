@@ -1,6 +1,7 @@
 using BudgetTracker.Contracts;
 using BudgetTracker.Data;
 using BudgetTracker.Model;
+using BudgetTracker.Services;
 using Microsoft.EntityFrameworkCore;
 
 
@@ -10,26 +11,13 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(connectionString));
 
+builder.Services.AddControllers();
+
+builder.Services.AddScoped<BudgetService>();
+
 var app = builder.Build();
 
-app.MapGet("/status", async (AppDbContext db) =>
-{
-    var monthlyBudget = await GetCurrentMonthlyBudgetAsync(db);
-    if (monthlyBudget == null)
-        return Results.NotFound(new
-        {
-            error = "Monthly budget not found."
-        });
-
-    decimal luxurySpent = await db.Transactions.Where(t => t.MonthlyBudgetId == monthlyBudget.Id && t.Type == TransactionType.Luxury).SumAsync(t => t.Amount);
-    decimal necessitiesSpent = await db.Transactions.Where(t => t.MonthlyBudgetId == monthlyBudget.Id && t.Type == TransactionType.Necessity).SumAsync(t => t.Amount);
-
-    return Results.Ok(new StatusResponse()
-    {
-        LuxuryRemaining = monthlyBudget.LuxuryAllowance + monthlyBudget.LuxuryRollover - luxurySpent,
-        NecessityRemaining = monthlyBudget.NecessitiesAllowance + monthlyBudget.NecessitiesRollover - necessitiesSpent
-    });
-});
+app.MapControllers();
 
 app.MapGet("/transactions", async (AppDbContext db) =>
 {
