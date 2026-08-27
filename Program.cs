@@ -14,10 +14,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.Configure<BudgetOptions>(
     builder.Configuration.GetSection("Budget"));
 
-builder.Services.AddControllers();
-
 builder.Services.AddScoped<BudgetService>();
 builder.Services.AddScoped<TransactionService>();
+
+builder.Services.AddControllers();
 
 var app = builder.Build();
 
