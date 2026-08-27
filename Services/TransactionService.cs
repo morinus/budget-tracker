@@ -1,6 +1,7 @@
 ﻿using BudgetTracker.Contracts;
 using BudgetTracker.Data;
 using BudgetTracker.Model;
+using Microsoft.EntityFrameworkCore;
 
 namespace BudgetTracker.Services
 {
@@ -13,7 +14,7 @@ namespace BudgetTracker.Services
         public string? Description { get; set; }
     }
 
-    public enum TransactionResultType
+    public enum AddTransactionResultType
     {
         Success,
         InvalidAmount,
@@ -22,17 +23,23 @@ namespace BudgetTracker.Services
         DescriptionTooLong
     }
 
-    public class TransactionResult
+    public enum GetTransactionsResultType
+    {
+        Success,
+        BudgetMissing
+    }
+
+    public class AddTransactionResult
     {
 
         public TransactionData? Value { get; set; }
-        public TransactionResultType ResultType { get; set; }
+        public AddTransactionResultType ResultType { get; set; }
 
-        public static TransactionResult CreateSuccessResult(Transaction transaction)
+        public static AddTransactionResult CreateSuccessResult(Transaction transaction)
         {
-            return new TransactionResult()
+            return new AddTransactionResult()
             {
-                ResultType = TransactionResultType.Success,
+                ResultType = AddTransactionResultType.Success,
                 Value = new TransactionData()
                 {
                     Id = transaction.Id,
@@ -44,9 +51,25 @@ namespace BudgetTracker.Services
             };
         }
 
-        public static TransactionResult CreateFailureResult(TransactionResultType type)
+        public static AddTransactionResult CreateFailureResult(AddTransactionResultType type)
         {
-            return new TransactionResult() { ResultType = type };
+            return new AddTransactionResult() { ResultType = type };
+        }
+    }
+
+    public class GetTransactionsResult
+    {
+        public IReadOnlyList<TransactionData>? Value { get; set; }
+        public GetTransactionsResultType ResultType { get; set; }
+
+        public static GetTransactionsResult CreateSuccessResult(TransactionData[] transactions)
+        {
+            return new GetTransactionsResult { Value = transactions, ResultType = GetTransactionsResultType.Success };
+        }
+
+        public static GetTransactionsResult CreateFailureResult(GetTransactionsResultType type)
+        {
+            return new GetTransactionsResult() { ResultType = type };
         }
     }
 
@@ -61,18 +84,18 @@ namespace BudgetTracker.Services
             _budgetService = budgetService;
         }
 
-        public async Task<TransactionResult> AddTransactionAsync(CreateTransactionRequest request)
+        public async Task<AddTransactionResult> AddTransactionAsync(CreateTransactionRequest request)
         {
-            if (request.Amount <= 0) return TransactionResult.CreateFailureResult(TransactionResultType.InvalidAmount);
+            if (request.Amount <= 0) return AddTransactionResult.CreateFailureResult(AddTransactionResultType.InvalidAmount);
 
-            if (!Enum.IsDefined(request.Type)) return TransactionResult.CreateFailureResult(TransactionResultType.InvalidType);
+            if (!Enum.IsDefined(request.Type)) return AddTransactionResult.CreateFailureResult(AddTransactionResultType.InvalidType);
 
             var description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
 
-            if (description != null && description.Length > Transaction.MaxDescriptionLength) return TransactionResult.CreateFailureResult(TransactionResultType.DescriptionTooLong);
+            if (description != null && description.Length > Transaction.MaxDescriptionLength) return AddTransactionResult.CreateFailureResult(AddTransactionResultType.DescriptionTooLong);
 
             var monthlyBudget = await _budgetService.GetCurrentMonthlyBudgetAsync();
-            if (monthlyBudget == null) return TransactionResult.CreateFailureResult(TransactionResultType.BudgetMissing);
+            if (monthlyBudget == null) return AddTransactionResult.CreateFailureResult(AddTransactionResultType.BudgetMissing);
 
             Transaction transaction = new()
             {
@@ -87,9 +110,31 @@ namespace BudgetTracker.Services
 
             await _db.SaveChangesAsync();
 
-            return TransactionResult.CreateSuccessResult(transaction);
+            return AddTransactionResult.CreateSuccessResult(transaction);
         }
 
+        public async Task<GetTransactionsResult> GetTransactionsAsync()
+        {
+            var monthlyBudget = await _budgetService.GetCurrentMonthlyBudgetAsync();
+            if (monthlyBudget == null) return GetTransactionsResult.CreateFailureResult(GetTransactionsResultType.BudgetMissing);
 
+            var monthlyTransactions = await _db.Transactions
+                .Where(t => t.MonthlyBudgetId == monthlyBudget.Id)
+                .Select(t => new TransactionData()
+                {
+                    Id = t.Id,
+                    CreatedAt = t.CreatedAt,
+                    Type = t.Type,
+                    Amount = t.Amount,
+                    Description = t.Description
+                })
+                .ToListAsync();
+
+            var sortedMonthlyTransactions = monthlyTransactions
+                .OrderByDescending(t => t.CreatedAt)
+                .ToArray();
+
+            return GetTransactionsResult.CreateSuccessResult(sortedMonthlyTransactions);
+        }
     }
 }

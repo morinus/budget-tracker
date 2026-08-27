@@ -20,17 +20,17 @@ namespace BudgetTracker.Controllers
         {
             var transactionResult = await _transactionService.AddTransactionAsync(request);
 
-            if (transactionResult.ResultType != TransactionResultType.Success)
+            if (transactionResult.ResultType != AddTransactionResultType.Success)
             {
                 switch (transactionResult.ResultType)
                 {
-                    case TransactionResultType.InvalidType:
+                    case AddTransactionResultType.InvalidType:
                         return BadRequest(new { error = "Invalid Transaction Type provided." });
-                    case TransactionResultType.InvalidAmount:
+                    case AddTransactionResultType.InvalidAmount:
                         return BadRequest(new { error = "Amount must be greater than zero." });
-                    case TransactionResultType.BudgetMissing:
+                    case AddTransactionResultType.BudgetMissing:
                         return Conflict(new { error = "Current monthly budget has not been initialized." });
-                    case TransactionResultType.DescriptionTooLong:
+                    case AddTransactionResultType.DescriptionTooLong:
                         return BadRequest(new { error = "Description too long." });
                 }
             }
@@ -46,9 +46,27 @@ namespace BudgetTracker.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetTransactionsAsync()
+        public async Task<IActionResult> GetCurrentMonthTransactionsAsync()
         {
-            throw new NotImplementedException();
+            var getTransactionsResult = await _transactionService.GetTransactionsAsync();
+            if (getTransactionsResult.ResultType != GetTransactionsResultType.Success)
+                return Conflict(new { error = "Current monthly budget has not been initialized" });
+
+            var transactionResponses = getTransactionsResult.Value!
+                .Select(t => new TransactionResponse()
+                {
+                    Id = t.Id,
+                    Type = t.Type,
+                    Amount = t.Amount,
+                    CreatedAt = t.CreatedAt,
+                    Description = t.Description
+                })
+                .ToList();
+
+            return Ok(new MonthlyTransactionsResponse()
+            {
+                Transactions = transactionResponses
+            });
         }
     }
 }
