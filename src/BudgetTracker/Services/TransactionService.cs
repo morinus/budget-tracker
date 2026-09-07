@@ -76,12 +76,10 @@ namespace BudgetTracker.Services
     public class TransactionService
     {
         private readonly AppDbContext _db;
-        private readonly BudgetService _budgetService;
 
-        public TransactionService(AppDbContext db, BudgetService budgetService)
+        public TransactionService(AppDbContext db)
         {
             _db = db;
-            _budgetService = budgetService;
         }
 
         public async Task<AddTransactionResult> AddTransactionAsync(CreateTransactionRequest request)
@@ -94,7 +92,10 @@ namespace BudgetTracker.Services
 
             if (description != null && description.Length > Transaction.MaxDescriptionLength) return AddTransactionResult.CreateFailureResult(AddTransactionResultType.DescriptionTooLong);
 
-            var monthlyBudget = await _budgetService.GetCurrentMonthlyBudgetAsync();
+            var monthlyBudget = await _db.MonthlyBudgets.SingleOrDefaultAsync(
+                b => b.Year == DateTime.Today.Year &&
+                b.Month == DateTime.Today.Month
+            );
             if (monthlyBudget == null) return AddTransactionResult.CreateFailureResult(AddTransactionResultType.BudgetMissing);
 
             Transaction transaction = new()
@@ -115,7 +116,10 @@ namespace BudgetTracker.Services
 
         public async Task<GetTransactionsResult> GetTransactionsAsync()
         {
-            var monthlyBudget = await _budgetService.GetCurrentMonthlyBudgetAsync();
+            var monthlyBudget = await _db.MonthlyBudgets.SingleOrDefaultAsync(
+                b => b.Year == DateTime.Today.Year &&
+                b.Month == DateTime.Today.Month
+            );
             if (monthlyBudget == null) return GetTransactionsResult.CreateFailureResult(GetTransactionsResultType.BudgetMissing);
 
             var monthlyTransactions = await _db.Transactions

@@ -46,7 +46,10 @@ namespace BudgetTracker.Services
 
         public async Task<BudgetStatus?> GetCurrentStatusAsync()
         {
-            var monthlyBudget = await GetCurrentMonthlyBudgetAsync();
+            var monthlyBudget = await _db.MonthlyBudgets.SingleOrDefaultAsync(
+                b => b.Year == DateTime.Today.Year &&
+                b.Month == DateTime.Today.Month
+            );
             if (monthlyBudget == null) return null;
 
             decimal luxurySpent = await _db.Transactions.Where(t => t.MonthlyBudgetId == monthlyBudget.Id && t.Type == TransactionType.Luxury).SumAsync(t => t.Amount);
@@ -57,17 +60,12 @@ namespace BudgetTracker.Services
             return new BudgetStatus() { LuxuryRemaining = luxuryRemaining, NecessityRemaining = necessityRemaining };
         }
 
-        public async Task<MonthlyBudget?> GetCurrentMonthlyBudgetAsync()
+        public async Task<CreateBudgetResult> CreateCurrentMonthlyBudgetAsync()
         {
-            return await _db.MonthlyBudgets.SingleOrDefaultAsync(
+            var currentMonthlyBudget = await _db.MonthlyBudgets.SingleOrDefaultAsync(
                 b => b.Year == DateTime.Today.Year &&
                 b.Month == DateTime.Today.Month
             );
-        }
-
-        public async Task<CreateBudgetResult> CreateCurrentMonthlyBudgetAsync()
-        {
-            var currentMonthlyBudget = await GetCurrentMonthlyBudgetAsync();
             if (currentMonthlyBudget != null) return CreateBudgetResult.CreateFailureResult();
 
             decimal netSalary = _options.NetSalary;
