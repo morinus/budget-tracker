@@ -22,7 +22,7 @@ namespace BudgetTracker.Services
     {
         public CreateBudgetResultType Type { get; set; }
 
-        public static CreateBudgetResult CreateSuccessResult(MonthlyBudget budget)
+        public static CreateBudgetResult CreateSuccessResult()
         {
             return new CreateBudgetResult { Type = CreateBudgetResultType.Success };
         }
@@ -87,7 +87,7 @@ namespace BudgetTracker.Services
 
             await _db.SaveChangesAsync();
 
-            return CreateBudgetResult.CreateSuccessResult(monthlyBudget);
+            return CreateBudgetResult.CreateSuccessResult();
         }
     }
 }
