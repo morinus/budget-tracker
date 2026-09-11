@@ -14,8 +14,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.Configure<BudgetOptions>(
     builder.Configuration.GetSection("Budget"));
 
-builder.Services.AddScoped<BudgetService>();
-builder.Services.AddScoped<TransactionService>();
+builder.Services.AddScoped<IBudgetService, BudgetService>();
+builder.Services.AddScoped<ITransactionService, TransactionService>();
+
 
 builder.Services.AddControllers();
 

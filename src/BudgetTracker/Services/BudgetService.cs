@@ -33,7 +33,7 @@ namespace BudgetTracker.Services
         }
     }
 
-    public class BudgetService
+    public class BudgetService : IBudgetService
     {
         private readonly AppDbContext _db;
         private readonly BudgetOptions _options;

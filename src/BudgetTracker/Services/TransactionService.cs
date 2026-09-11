@@ -73,7 +73,7 @@ namespace BudgetTracker.Services
         }
     }
 
-    public class TransactionService
+    public class TransactionService : ITransactionService
     {
         private readonly AppDbContext _db;
 

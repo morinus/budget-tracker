@@ -7,9 +7,9 @@ namespace BudgetTracker.Controllers
     [Route("monthly-budget")]
     public class BudgetController : ControllerBase
     {
-        private readonly BudgetService _budgetService;
+        private readonly IBudgetService _budgetService;
 
-        public BudgetController(BudgetService budgetService)
+        public BudgetController(IBudgetService budgetService)
         {
             _budgetService = budgetService;
         }

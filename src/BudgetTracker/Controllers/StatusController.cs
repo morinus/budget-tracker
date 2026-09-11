@@ -8,9 +8,9 @@ namespace BudgetTracker.Controllers
     [Route("status")]
     public class StatusController : ControllerBase
     {
-        private readonly BudgetService _budgetService;
+        private readonly IBudgetService _budgetService;
 
-        public StatusController(BudgetService budgetService)
+        public StatusController(IBudgetService budgetService)
         {
             _budgetService = budgetService;
         }
