@@ -1,4 +1,6 @@
-﻿using BudgetTracker.Model;
+﻿using BudgetTracker.Configuration;
+using BudgetTracker.Model;
+using Microsoft.Extensions.Options;
 
 namespace BudgetTracker.Tests.Helpers
 {
@@ -16,6 +18,18 @@ namespace BudgetTracker.Tests.Helpers
             await testDatabase.Context.SaveChangesAsync();
 
             return monthlyBudget;
+        }
+
+        public static IOptions<BudgetOptions> CreateBudgetOptions()
+        {
+            var budgetOptions = Options.Create(new BudgetOptions
+            {
+                NetSalary = 2000m,
+                LuxuriesPercentage = 0.3m,
+                NecessitiesPercentage = 0.5m
+            });
+
+            return budgetOptions;
         }
     }
 }
