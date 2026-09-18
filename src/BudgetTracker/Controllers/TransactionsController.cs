@@ -50,7 +50,7 @@ namespace BudgetTracker.Controllers
         {
             var getTransactionsResult = await _transactionService.GetTransactionsAsync();
             if (getTransactionsResult.ResultType != GetTransactionsResultType.Success)
-                return Conflict(new { error = "Current monthly budget has not been initialized" });
+                return NotFound(new { error = "Monthly budget not found." });
 
             var transactionResponses = getTransactionsResult.Value!
                 .Select(t => new TransactionResponse()
