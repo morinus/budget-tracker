@@ -17,7 +17,6 @@ builder.Services.Configure<BudgetOptions>(
 builder.Services.AddScoped<IBudgetService, BudgetService>();
 builder.Services.AddScoped<ITransactionService, TransactionService>();
 
-
 builder.Services.AddControllers();
 
 var app = builder.Build();
@@ -25,3 +24,5 @@ var app = builder.Build();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }
