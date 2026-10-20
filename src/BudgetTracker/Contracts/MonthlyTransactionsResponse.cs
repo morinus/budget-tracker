@@ -2,6 +2,6 @@
 {
     public class MonthlyTransactionsResponse
     {
-        public List<TransactionResponse>? Transactions { get; set; }
+        public List<TransactionResponse> Transactions { get; set; } = new();
     }
 }
