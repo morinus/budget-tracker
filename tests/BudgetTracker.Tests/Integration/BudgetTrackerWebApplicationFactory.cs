@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -37,6 +38,14 @@ namespace BudgetTracker.Tests.Integration
                     options.NecessitiesPercentage = 0.50m;
                 });
             });
+
+            builder.ConfigureAppConfiguration((context, config) =>
+            {
+                config.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["Authentication:ApiKey"] = "test-secret-key"
+                });
+            });
         }
 
         protected override void Dispose(bool disposing)
@@ -57,6 +66,15 @@ namespace BudgetTracker.Tests.Integration
                 .GetRequiredService<AppDbContext>();
 
             context.Database.EnsureCreated();
+        }
+
+        public HttpClient CreateAuthenticatedClient()
+        {
+            var client = CreateClient();
+
+            client.DefaultRequestHeaders.Add("X-Api-Key", "test-secret-key");
+
+            return client;
         }
     }
 }

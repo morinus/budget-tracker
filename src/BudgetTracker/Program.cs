@@ -1,5 +1,6 @@
 using BudgetTracker.Configuration;
 using BudgetTracker.Data;
+using BudgetTracker.Middleware;
 using BudgetTracker.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,6 +21,8 @@ builder.Services.AddScoped<ITransactionService, TransactionService>();
 builder.Services.AddControllers();
 
 var app = builder.Build();
+
+app.UseMiddleware<ApiKeyMiddleware>();
 
 app.MapControllers();
 

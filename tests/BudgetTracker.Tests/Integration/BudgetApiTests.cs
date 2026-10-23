@@ -12,7 +12,7 @@ namespace BudgetTracker.Tests.Integration
             // Arrange
             using var factory = new BudgetTrackerWebApplicationFactory();
 
-            using var client = factory.CreateClient();
+            using var client = factory.CreateAuthenticatedClient();
 
             factory.EnsureDatabaseCreated();
 
@@ -29,7 +29,7 @@ namespace BudgetTracker.Tests.Integration
             // Arrange
             using var factory = new BudgetTrackerWebApplicationFactory();
 
-            using var client = factory.CreateClient();
+            using var client = factory.CreateAuthenticatedClient();
 
             factory.EnsureDatabaseCreated();
 
@@ -49,7 +49,7 @@ namespace BudgetTracker.Tests.Integration
             // Arrange
             using var factory = new BudgetTrackerWebApplicationFactory();
 
-            using var client = factory.CreateClient();
+            using var client = factory.CreateAuthenticatedClient();
 
             factory.EnsureDatabaseCreated();
 
@@ -66,7 +66,7 @@ namespace BudgetTracker.Tests.Integration
             // Arrange
             using var factory = new BudgetTrackerWebApplicationFactory();
 
-            using var client = factory.CreateClient();
+            using var client = factory.CreateAuthenticatedClient();
 
             factory.EnsureDatabaseCreated();
 
@@ -93,7 +93,7 @@ namespace BudgetTracker.Tests.Integration
             // Arrange
             using var factory = new BudgetTrackerWebApplicationFactory();
 
-            using var client = factory.CreateClient();
+            using var client = factory.CreateAuthenticatedClient();
 
             factory.EnsureDatabaseCreated();
 
@@ -132,7 +132,7 @@ namespace BudgetTracker.Tests.Integration
             // Arrange
             using var factory = new BudgetTrackerWebApplicationFactory();
 
-            using var client = factory.CreateClient();
+            using var client = factory.CreateAuthenticatedClient();
 
             factory.EnsureDatabaseCreated();
 
@@ -156,7 +156,7 @@ namespace BudgetTracker.Tests.Integration
             // Arrange
             using var factory = new BudgetTrackerWebApplicationFactory();
 
-            using var client = factory.CreateClient();
+            using var client = factory.CreateAuthenticatedClient();
 
             factory.EnsureDatabaseCreated();
 
@@ -198,7 +198,7 @@ namespace BudgetTracker.Tests.Integration
             // Arrange
             using var factory = new BudgetTrackerWebApplicationFactory();
 
-            using var client = factory.CreateClient();
+            using var client = factory.CreateAuthenticatedClient();
 
             factory.EnsureDatabaseCreated();
 
