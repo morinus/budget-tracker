@@ -52,5 +52,22 @@ namespace BudgetTracker.Tests.Integration
             // Assert
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
+
+        [Fact]
+        public async Task GetStatus_WithDifferentCaseApiKey_ReturnsUnauthorized()
+        {
+            // Arrange
+            using var factory = new BudgetTrackerWebApplicationFactory();
+
+            using var client = factory.CreateClient();
+
+            client.DefaultRequestHeaders.Add("X-Api-Key", "TEST-SECRET-KEY");
+
+            // Act
+            var response = await client.GetAsync("/status");
+
+            // Assert
+            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        }
     }
 }

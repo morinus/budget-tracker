@@ -22,6 +22,14 @@ builder.Services.AddControllers();
 
 var app = builder.Build();
 
+var authenticationKey = app.Configuration["Authentication:ApiKey"];
+
+if (string.IsNullOrWhiteSpace(authenticationKey))
+{
+    throw new InvalidOperationException(
+        "Authentication Api key is not configured.");
+}
+
 app.UseMiddleware<ApiKeyMiddleware>();
 
 app.MapControllers();
