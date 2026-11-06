@@ -27,13 +27,15 @@ namespace BudgetTracker.Middleware
         {
             context.Request.Headers.TryGetValue("X-Api-Key", out var providedKey);
 
-            if (providedKey.Count != 1 || string.IsNullOrWhiteSpace(providedKey[0]))
+            string? key = providedKey.Count == 1 ? providedKey[0] : null;
+
+            if (string.IsNullOrWhiteSpace(key))
             {
                 context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                 return;
             }
 
-            byte[] providedBytes = Encoding.UTF8.GetBytes(providedKey[0]);
+            byte[] providedBytes = Encoding.UTF8.GetBytes(key);
 
             if (!CryptographicOperations.FixedTimeEquals(providedBytes, _expectedBytes))
             {
