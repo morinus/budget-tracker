@@ -1,6 +1,10 @@
-﻿using BudgetTrackerClient.Contracts;
-using System.Text.Json;
+﻿using BudgetTrackerClient.Api;
 
+if (args.Length == 0)
+{
+    Console.WriteLine("Missing command.");
+    return;
+}
 
 var apiKey = Environment.GetEnvironmentVariable("BUDGET_TRACKER_API_KEY");
 
@@ -10,44 +14,30 @@ if (string.IsNullOrWhiteSpace(apiKey))
     return;
 }
 
-using var client = new HttpClient();
+var command = args[0];
 
-client.DefaultRequestHeaders.Add(
-    "X-Api-Key", apiKey);
+var httpClient = new HttpClient();
+httpClient.DefaultRequestHeaders.Add("X-Api-Key", apiKey);
 
-try
+var apiClient = new BudgetTrackerApiClient(httpClient);
+
+switch (command)
 {
-    using var response = await client.GetAsync("http://localhost:5151/status");
+    case "status":
+        var result = await apiClient.GetStatusAsync();
 
-    var body = await response.Content.ReadAsStringAsync();
-
-    Console.WriteLine(response.StatusCode);
-
-    if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
-    {
-        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-        var result = JsonSerializer.Deserialize<ErrorResponse>(body, options);
-
-        if (!string.IsNullOrWhiteSpace(result?.Error))
+        if (result.IsSuccess)
         {
-            Console.WriteLine(result.Error);
+            Console.WriteLine("Remaining Luxury: " + result.Data!.LuxuryRemaining);
+            Console.WriteLine("Remaining Necessities: " + result.Data!.NecessityRemaining);
         }
         else
         {
-            Console.WriteLine("Server returned 404 without a valid error message.");
+            Console.WriteLine(result.Error);
         }
 
-    }
-    else
-    {
-        Console.WriteLine(body);
-    }
-}
-catch (HttpRequestException e)
-{
-    Console.WriteLine(e.Message);
-}
-catch (JsonException)
-{
-    Console.WriteLine("Invalid JSON received.");
+        break;
+    default:
+        Console.WriteLine("Unknown command.");
+        break;
 }
