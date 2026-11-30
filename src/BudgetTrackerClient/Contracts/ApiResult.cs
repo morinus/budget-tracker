@@ -1,5 +1,25 @@
 ﻿namespace BudgetTrackerClient.Contracts
 {
+    public class ApiResult
+    {
+        public bool IsSuccess { get; private set; }
+        public string? Error { get; private set; }
+
+        private ApiResult() { }
+
+        public static ApiResult Success()
+        {
+            return new ApiResult { IsSuccess = true };
+        }
+
+        public static ApiResult Failure(string error)
+        {
+            if (string.IsNullOrWhiteSpace(error)) throw new ArgumentException("Error cannot be empty.", nameof(error));
+
+            return new ApiResult { IsSuccess = false, Error = error };
+        }
+    }
+
     public class ApiResult<T> where T : class
     {
         public bool IsSuccess { get; private set; }

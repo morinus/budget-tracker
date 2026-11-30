@@ -28,11 +28,13 @@ namespace BudgetTrackerClient.Api
                 {
                     case System.Net.HttpStatusCode.OK:
                         var statusResponse = JsonSerializer.Deserialize<StatusResponse>(body, options);
+
                         if (statusResponse == null) return ApiResult<StatusResponse>.Failure("Server returned null status.");
 
                         return ApiResult<StatusResponse>.Success(statusResponse);
                     case System.Net.HttpStatusCode.NotFound:
                         var errorResponse = JsonSerializer.Deserialize<ErrorResponse>(body, options);
+
                         if (string.IsNullOrWhiteSpace(errorResponse?.Error)) return ApiResult<StatusResponse>.Failure("Server returned 404 without a valid error message.");
 
                         return ApiResult<StatusResponse>.Failure(errorResponse.Error);
@@ -48,6 +50,43 @@ namespace BudgetTrackerClient.Api
             catch (JsonException)
             {
                 return ApiResult<StatusResponse>.Failure(
+                    "Server returned invalid JSON.");
+            }
+        }
+
+        public async Task<ApiResult> CreateMonthlyBudgetAsync()
+        {
+            try
+            {
+                using var response = await _httpClient.PostAsync("http://localhost:5151/monthly-budget", null);
+
+                var body = await response.Content.ReadAsStringAsync();
+
+                var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+
+                switch (response.StatusCode)
+                {
+                    case System.Net.HttpStatusCode.Created:
+                        return ApiResult.Success();
+                    case System.Net.HttpStatusCode.Conflict:
+                        var errorResponse = JsonSerializer.Deserialize<ErrorResponse>(body, options);
+
+                        if (string.IsNullOrWhiteSpace(errorResponse?.Error))
+                            return ApiResult.Failure("Server returned 409 without a valid error message");
+
+                        return ApiResult.Failure(errorResponse.Error);
+                    default:
+                        return ApiResult.Failure($"Server returned: {response.StatusCode}");
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                return ApiResult.Failure(
+                    $"HTTP request failed: {ex.Message}");
+            }
+            catch (JsonException)
+            {
+                return ApiResult.Failure(
                     "Server returned invalid JSON.");
             }
         }

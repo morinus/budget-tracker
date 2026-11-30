@@ -16,7 +16,7 @@ if (string.IsNullOrWhiteSpace(apiKey))
 
 var command = args[0];
 
-var httpClient = new HttpClient();
+using var httpClient = new HttpClient();
 httpClient.DefaultRequestHeaders.Add("X-Api-Key", apiKey);
 
 var apiClient = new BudgetTrackerApiClient(httpClient);
@@ -24,16 +24,29 @@ var apiClient = new BudgetTrackerApiClient(httpClient);
 switch (command)
 {
     case "status":
-        var result = await apiClient.GetStatusAsync();
+        var getStatusResult = await apiClient.GetStatusAsync();
 
-        if (result.IsSuccess)
+        if (getStatusResult.IsSuccess)
         {
-            Console.WriteLine("Remaining Luxury: " + result.Data!.LuxuryRemaining);
-            Console.WriteLine("Remaining Necessities: " + result.Data!.NecessityRemaining);
+            Console.WriteLine("Remaining Luxury: " + getStatusResult.Data!.LuxuryRemaining);
+            Console.WriteLine("Remaining Necessities: " + getStatusResult.Data!.NecessityRemaining);
         }
         else
         {
-            Console.WriteLine(result.Error);
+            Console.WriteLine(getStatusResult.Error);
+        }
+
+        break;
+    case "create-budget":
+        var createBudgetResult = await apiClient.CreateMonthlyBudgetAsync();
+
+        if (createBudgetResult.IsSuccess)
+        {
+            Console.WriteLine("Monthly budget successfully created.");
+        }
+        else
+        {
+            Console.WriteLine(createBudgetResult.Error);
         }
 
         break;
