@@ -2,8 +2,8 @@ namespace BudgetTracker.Model;
 
 public enum TransactionType
 {
-    Luxury,
-    Necessity
+    Luxury = 0,
+    Necessity = 1,
 }
 
 public class Transaction

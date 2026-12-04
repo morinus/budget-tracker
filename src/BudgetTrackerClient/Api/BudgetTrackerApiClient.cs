@@ -1,4 +1,5 @@
 ﻿using BudgetTrackerClient.Contracts;
+using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace BudgetTrackerClient.Api
@@ -87,6 +88,48 @@ namespace BudgetTrackerClient.Api
             catch (JsonException)
             {
                 return ApiResult.Failure(
+                    "Server returned invalid JSON.");
+            }
+        }
+
+        public async Task<ApiResult<TransactionResponse>> AddTransactionAsync(CreateTransactionRequest request)
+        {
+            try
+            {
+                using var response = await _httpClient.PostAsJsonAsync("http://localhost:5151/transactions", request);
+
+                var body = await response.Content.ReadAsStringAsync();
+
+                var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+
+                switch (response.StatusCode)
+                {
+                    case System.Net.HttpStatusCode.OK:
+                        var transactionResponse = JsonSerializer.Deserialize<TransactionResponse>(body, options);
+
+                        if (transactionResponse == null) return ApiResult<TransactionResponse>.Failure("Server returned null transaction.");
+
+                        return ApiResult<TransactionResponse>.Success(transactionResponse);
+                    case System.Net.HttpStatusCode.BadRequest:
+                    case System.Net.HttpStatusCode.Conflict:
+                        var errorResponse = JsonSerializer.Deserialize<ErrorResponse>(body, options);
+
+                        if (string.IsNullOrWhiteSpace(errorResponse?.Error))
+                            return ApiResult<TransactionResponse>.Failure($"Server returned {response.StatusCode} without a valid error message");
+
+                        return ApiResult<TransactionResponse>.Failure(errorResponse.Error);
+                    default:
+                        return ApiResult<TransactionResponse>.Failure($"Server returned: {response.StatusCode}");
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                return ApiResult<TransactionResponse>.Failure(
+                    $"HTTP request failed: {ex.Message}");
+            }
+            catch (JsonException)
+            {
+                return ApiResult<TransactionResponse>.Failure(
                     "Server returned invalid JSON.");
             }
         }
