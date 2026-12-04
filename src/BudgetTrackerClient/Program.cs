@@ -86,12 +86,7 @@ switch (command)
             Console.WriteLine("Transaction added successfully.");
 
             var data = addTransactionResult.Data!;
-            Console.WriteLine(
-                $"ID: {data.Id}\n" +
-                $"Created at: {data.CreatedAt}\n" +
-                $"Amount: {data.Amount}\n" +
-                $"Type: {data.Type}");
-            if (data.Description != null) Console.WriteLine($"Description: {data.Description}");
+            PrintTransaction(data);
         }
         else
         {
@@ -99,7 +94,42 @@ switch (command)
         }
 
         break;
+    case "list-transactions":
+        var monthlyTransactionsResult = await apiClient.GetTransactionsAsync();
+
+        if (monthlyTransactionsResult.IsSuccess)
+        {
+            var transactions = monthlyTransactionsResult.Data!.Transactions;
+
+            if (transactions.Count == 0)
+            {
+                Console.WriteLine("No transactions found for the current month.");
+                break;
+            }
+
+            foreach (var transaction in transactions)
+            {
+                PrintTransaction(transaction);
+            }
+        }
+        else
+        {
+            Console.WriteLine(monthlyTransactionsResult.Error);
+        }
+
+        break;
     default:
         Console.WriteLine("Unknown command.");
         break;
+}
+
+static void PrintTransaction(TransactionResponse transaction)
+{
+    Console.WriteLine(
+                $"ID: {transaction.Id}\n" +
+                $"Created at: {transaction.CreatedAt}\n" +
+                $"Amount: {transaction.Amount}\n" +
+                $"Type: {transaction.Type}");
+    if (transaction.Description != null) Console.WriteLine($"Description: {transaction.Description}");
+    Console.WriteLine();
 }

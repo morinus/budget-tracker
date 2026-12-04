@@ -133,5 +133,47 @@ namespace BudgetTrackerClient.Api
                     "Server returned invalid JSON.");
             }
         }
+
+        public async Task<ApiResult<MonthlyTransactionsResponse>> GetTransactionsAsync()
+        {
+            try
+            {
+                using var response = await _httpClient.GetAsync("http://localhost:5151/transactions");
+
+                var body = await response.Content.ReadAsStringAsync();
+
+                var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+
+                switch (response.StatusCode)
+                {
+                    case System.Net.HttpStatusCode.OK:
+                        var transactionResponse = JsonSerializer.Deserialize<MonthlyTransactionsResponse>(body, options);
+
+                        if (transactionResponse == null) return ApiResult<MonthlyTransactionsResponse>.Failure("Server returned null transactions response.");
+                        if (transactionResponse.Transactions == null) return ApiResult<MonthlyTransactionsResponse>.Failure("Server returned null list of transactions.");
+
+                        return ApiResult<MonthlyTransactionsResponse>.Success(transactionResponse);
+                    case System.Net.HttpStatusCode.NotFound:
+                        var errorResponse = JsonSerializer.Deserialize<ErrorResponse>(body, options);
+
+                        if (string.IsNullOrWhiteSpace(errorResponse?.Error))
+                            return ApiResult<MonthlyTransactionsResponse>.Failure($"Server returned {response.StatusCode} without a valid error message");
+
+                        return ApiResult<MonthlyTransactionsResponse>.Failure(errorResponse.Error);
+                    default:
+                        return ApiResult<MonthlyTransactionsResponse>.Failure($"Server returned: {response.StatusCode}");
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                return ApiResult<MonthlyTransactionsResponse>.Failure(
+                    $"HTTP request failed: {ex.Message}");
+            }
+            catch (JsonException)
+            {
+                return ApiResult<MonthlyTransactionsResponse>.Failure(
+                    "Server returned invalid JSON.");
+            }
+        }
     }
 }
