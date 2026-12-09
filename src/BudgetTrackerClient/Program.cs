@@ -20,6 +20,7 @@ var command = args[0];
 
 using var httpClient = new HttpClient();
 httpClient.DefaultRequestHeaders.Add("X-Api-Key", apiKey);
+httpClient.BaseAddress = new Uri("http://localhost:5151");
 
 var apiClient = new BudgetTrackerApiClient(httpClient);
 

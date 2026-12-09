@@ -7,6 +7,7 @@ namespace BudgetTrackerClient.Api
     public class BudgetTrackerApiClient
     {
         private readonly HttpClient _httpClient;
+        private static readonly JsonSerializerOptions _jsonSerializerOptions = JsonSerializerOptions.Web;
 
         public BudgetTrackerApiClient(HttpClient httpClient)
         {
@@ -19,22 +20,20 @@ namespace BudgetTrackerClient.Api
         {
             try
             {
-                using var response = await _httpClient.GetAsync("http://localhost:5151/status");
+                using var response = await _httpClient.GetAsync("status");
 
                 var body = await response.Content.ReadAsStringAsync();
-
-                var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 
                 switch (response.StatusCode)
                 {
                     case System.Net.HttpStatusCode.OK:
-                        var statusResponse = JsonSerializer.Deserialize<StatusResponse>(body, options);
+                        var statusResponse = JsonSerializer.Deserialize<StatusResponse>(body, _jsonSerializerOptions);
 
                         if (statusResponse == null) return ApiResult<StatusResponse>.Failure("Server returned null status.");
 
                         return ApiResult<StatusResponse>.Success(statusResponse);
                     case System.Net.HttpStatusCode.NotFound:
-                        var errorResponse = JsonSerializer.Deserialize<ErrorResponse>(body, options);
+                        var errorResponse = JsonSerializer.Deserialize<ErrorResponse>(body, _jsonSerializerOptions);
 
                         if (string.IsNullOrWhiteSpace(errorResponse?.Error)) return ApiResult<StatusResponse>.Failure("Server returned 404 without a valid error message.");
 
@@ -59,18 +58,16 @@ namespace BudgetTrackerClient.Api
         {
             try
             {
-                using var response = await _httpClient.PostAsync("http://localhost:5151/monthly-budget", null);
+                using var response = await _httpClient.PostAsync("monthly-budget", null);
 
                 var body = await response.Content.ReadAsStringAsync();
-
-                var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 
                 switch (response.StatusCode)
                 {
                     case System.Net.HttpStatusCode.Created:
                         return ApiResult.Success();
                     case System.Net.HttpStatusCode.Conflict:
-                        var errorResponse = JsonSerializer.Deserialize<ErrorResponse>(body, options);
+                        var errorResponse = JsonSerializer.Deserialize<ErrorResponse>(body, _jsonSerializerOptions);
 
                         if (string.IsNullOrWhiteSpace(errorResponse?.Error))
                             return ApiResult.Failure("Server returned 409 without a valid error message");
@@ -96,23 +93,21 @@ namespace BudgetTrackerClient.Api
         {
             try
             {
-                using var response = await _httpClient.PostAsJsonAsync("http://localhost:5151/transactions", request);
+                using var response = await _httpClient.PostAsJsonAsync("transactions", request);
 
                 var body = await response.Content.ReadAsStringAsync();
-
-                var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 
                 switch (response.StatusCode)
                 {
                     case System.Net.HttpStatusCode.OK:
-                        var transactionResponse = JsonSerializer.Deserialize<TransactionResponse>(body, options);
+                        var transactionResponse = JsonSerializer.Deserialize<TransactionResponse>(body, _jsonSerializerOptions);
 
                         if (transactionResponse == null) return ApiResult<TransactionResponse>.Failure("Server returned null transaction.");
 
                         return ApiResult<TransactionResponse>.Success(transactionResponse);
                     case System.Net.HttpStatusCode.BadRequest:
                     case System.Net.HttpStatusCode.Conflict:
-                        var errorResponse = JsonSerializer.Deserialize<ErrorResponse>(body, options);
+                        var errorResponse = JsonSerializer.Deserialize<ErrorResponse>(body, _jsonSerializerOptions);
 
                         if (string.IsNullOrWhiteSpace(errorResponse?.Error))
                             return ApiResult<TransactionResponse>.Failure($"Server returned {response.StatusCode} without a valid error message");
@@ -138,23 +133,21 @@ namespace BudgetTrackerClient.Api
         {
             try
             {
-                using var response = await _httpClient.GetAsync("http://localhost:5151/transactions");
+                using var response = await _httpClient.GetAsync("transactions");
 
                 var body = await response.Content.ReadAsStringAsync();
-
-                var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 
                 switch (response.StatusCode)
                 {
                     case System.Net.HttpStatusCode.OK:
-                        var transactionResponse = JsonSerializer.Deserialize<MonthlyTransactionsResponse>(body, options);
+                        var transactionResponse = JsonSerializer.Deserialize<MonthlyTransactionsResponse>(body, _jsonSerializerOptions);
 
                         if (transactionResponse == null) return ApiResult<MonthlyTransactionsResponse>.Failure("Server returned null transactions response.");
                         if (transactionResponse.Transactions == null) return ApiResult<MonthlyTransactionsResponse>.Failure("Server returned null list of transactions.");
 
                         return ApiResult<MonthlyTransactionsResponse>.Success(transactionResponse);
                     case System.Net.HttpStatusCode.NotFound:
-                        var errorResponse = JsonSerializer.Deserialize<ErrorResponse>(body, options);
+                        var errorResponse = JsonSerializer.Deserialize<ErrorResponse>(body, _jsonSerializerOptions);
 
                         if (string.IsNullOrWhiteSpace(errorResponse?.Error))
                             return ApiResult<MonthlyTransactionsResponse>.Failure($"Server returned {response.StatusCode} without a valid error message");
